@@ -1,0 +1,77 @@
+# ─────────────────────────────────────────────────────────
+# Deployment — PostgreSQL
+# 1 réplica (banco de dados não escala horizontalmente
+# sem um operador dedicado como o CloudNativePG)
+# ─────────────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: student-app
+  labels:
+    app: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          ports:
+            - containerPort: 5432
+
+          # ── Variáveis de ambiente vindas do Secret ──
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: db-user
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: db-password
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: db-name
+
+          # ── Volume persistente ──────────────────────
+          volumeMounts:
+            - name: postgres-storage
+              mountPath: /var/lib/postgresql/data
+
+          # ── Recursos (CPU/memória) ──────────────────
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "250m"
+
+          # ── Health checks ───────────────────────────
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "admin", "-d", "studentdb"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "admin", "-d", "studentdb"]
+            initialDelaySeconds: 30
+            periodSeconds: 20
+
+      volumes:
+        - name: postgres-storage
+          persistentVolumeClaim:
+            claimName: postgres-pvc

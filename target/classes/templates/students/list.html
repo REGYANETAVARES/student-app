@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>XYZ University — Student Records</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<!-- ── NAVBAR ──────────────────────────────────────── -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-logo">🎓</span>
+        <span class="nav-title">XYZ University</span>
+    </div>
+    <ul class="nav-links">
+        <li><a th:href="@{/}">Home</a></li>
+        <li><a th:href="@{/students}" class="active">Students list</a></li>
+    </ul>
+</nav>
+
+<!-- ── CONTEÚDO ────────────────────────────────────── -->
+<div class="container">
+
+    <div class="page-header">
+        <h1>All Students</h1>
+
+        <!-- Barra de busca -->
+        <form th:action="@{/students}" method="get" class="search-form">
+            <input type="text" name="search" placeholder="Buscar por nome..."
+                   th:value="${search}" class="search-input"/>
+            <button type="submit" class="btn btn-secondary">Buscar</button>
+            <a th:href="@{/students}" class="btn btn-outline">Limpar</a>
+        </form>
+    </div>
+
+    <!-- Tabela de alunos -->
+    <div class="table-wrapper">
+        <table class="students-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Address</th>
+                    <th>City</th>
+                    <th>State</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="student : ${students}">
+                    <td th:text="${student.name}">John Doe</td>
+                    <td th:text="${student.address}">Example Address</td>
+                    <td th:text="${student.city}">Example City</td>
+                    <td th:text="${student.state}">Example State</td>
+                    <td th:text="${student.email}">example@example.com</td>
+                    <td th:text="${student.phone}">9009009009</td>
+                    <td class="actions">
+                        <a th:href="@{/students/{id}/edit(id=${student.id})}"
+                           class="btn btn-edit">edit</a>
+                        <form th:action="@{/students/{id}/delete(id=${student.id})}"
+                              method="post" style="display:inline"
+                              onsubmit="return confirm('Excluir este aluno?')">
+                            <button type="submit" class="btn btn-delete">delete</button>
+                        </form>
+                    </td>
+                </tr>
+
+                <!-- Nenhum aluno encontrado -->
+                <tr th:if="${#lists.isEmpty(students)}">
+                    <td colspan="7" class="empty-state">Nenhum aluno encontrado.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Botão adicionar -->
+    <div class="footer-actions">
+        <a th:href="@{/students/new}" class="btn btn-primary">+ Add a new student</a>
+        <span class="total-count"
+              th:text="'Total: ' + ${students.size()} + ' aluno(s)'"></span>
+    </div>
+
+</div>
+
+</body>
+</html>

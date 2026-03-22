@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${student.id} ? 'Editar Aluno' : 'Novo Aluno'">Aluno</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<!-- ── NAVBAR ──────────────────────────────────────── -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-logo">🎓</span>
+        <span class="nav-title">XYZ University</span>
+    </div>
+    <ul class="nav-links">
+        <li><a th:href="@{/}">Home</a></li>
+        <li><a th:href="@{/students}" class="active">Students list</a></li>
+    </ul>
+</nav>
+
+<!-- ── FORMULÁRIO ─────────────────────────────────── -->
+<div class="container">
+
+    <div class="form-card">
+        <h2 th:text="${student.id} ? 'Edit Student' : 'Add New Student'">Aluno</h2>
+
+        <!-- POST para novo ou update -->
+        <form th:action="${student.id} ? @{/students/{id}(id=${student.id})} : @{/students}"
+              th:object="${student}"
+              method="post"
+              class="student-form">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">Name *</label>
+                    <input type="text" id="name" th:field="*{name}"
+                           placeholder="Nome completo" class="form-control"
+                           th:classappend="${#fields.hasErrors('name')} ? 'input-error'"/>
+                    <span class="error-msg" th:if="${#fields.hasErrors('name')}"
+                          th:errors="*{name}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" th:field="*{email}"
+                           placeholder="email@exemplo.com" class="form-control"
+                           th:classappend="${#fields.hasErrors('email')} ? 'input-error'"/>
+                    <span class="error-msg" th:if="${#fields.hasErrors('email')}"
+                          th:errors="*{email}"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="address">Address *</label>
+                    <input type="text" id="address" th:field="*{address}"
+                           placeholder="Rua, número" class="form-control"
+                           th:classappend="${#fields.hasErrors('address')} ? 'input-error'"/>
+                    <span class="error-msg" th:if="${#fields.hasErrors('address')}"
+                          th:errors="*{address}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone *</label>
+                    <input type="text" id="phone" th:field="*{phone}"
+                           placeholder="(00) 00000-0000" class="form-control"
+                           th:classappend="${#fields.hasErrors('phone')} ? 'input-error'"/>
+                    <span class="error-msg" th:if="${#fields.hasErrors('phone')}"
+                          th:errors="*{phone}"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="city">City *</label>
+                    <input type="text" id="city" th:field="*{city}"
+                           placeholder="Cidade" class="form-control"
+                           th:classappend="${#fields.hasErrors('city')} ? 'input-error'"/>
+                    <span class="error-msg" th:if="${#fields.hasErrors('city')}"
+                          th:errors="*{city}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="state">State *</label>
+                    <input type="text" id="state" th:field="*{state}"
+                           placeholder="Estado" class="form-control"
+                           th:classappend="${#fields.hasErrors('state')} ? 'input-error'"/>
+                    <span class="error-msg" th:if="${#fields.hasErrors('state')}"
+                          th:errors="*{state}"></span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${student.id} ? '💾 Salvar Alterações' : '➕ Cadastrar Aluno'">Salvar</span>
+                </button>
+                <a th:href="@{/students}" class="btn btn-outline">Cancelar</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

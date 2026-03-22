@@ -1,0 +1,231 @@
+/* ============================================
+   XYZ University — Student Records App
+   ============================================ */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6f9;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* ── NAVBAR ──────────────────────────────── */
+.navbar {
+    background: #1a2535;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.nav-logo { font-size: 1.4rem; }
+.nav-title {
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 1.5rem;
+}
+.nav-links a {
+    color: #aab4c4;
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 0.3rem 0;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+}
+.nav-links a:hover,
+.nav-links a.active {
+    color: #fff;
+    border-bottom-color: #4a9eff;
+}
+
+/* ── CONTAINER ───────────────────────────── */
+.container {
+    max-width: 1100px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+}
+
+/* ── CABEÇALHO DA PÁGINA ─────────────────── */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.page-header h1 {
+    font-size: 1.8rem;
+    color: #1a2535;
+}
+
+/* ── BUSCA ───────────────────────────────── */
+.search-form {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+.search-input {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid #ccd4de;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    width: 220px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.search-input:focus { border-color: #4a9eff; }
+
+/* ── TABELA ──────────────────────────────── */
+.table-wrapper {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+.students-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+.students-table thead {
+    background: #1a2535;
+    color: #fff;
+}
+.students-table th {
+    padding: 0.85rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+.students-table td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid #eef0f4;
+    color: #444;
+}
+.students-table tbody tr:last-child td { border-bottom: none; }
+.students-table tbody tr:hover { background: #f8fafd; }
+
+.empty-state {
+    text-align: center;
+    color: #999;
+    padding: 2.5rem !important;
+    font-style: italic;
+}
+
+/* ── AÇÕES DO RODAPÉ ─────────────────────── */
+.footer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.2rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.total-count { color: #888; font-size: 0.85rem; }
+
+/* ── BOTÕES ──────────────────────────────── */
+.btn {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border-radius: 5px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
+    transition: opacity 0.2s, transform 0.1s;
+}
+.btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+.btn-primary   { background: #2dbe6c; color: #fff; }
+.btn-secondary { background: #4a9eff; color: #fff; }
+.btn-edit      { background: #4a9eff; color: #fff; font-size: 0.8rem; padding: 0.3rem 0.7rem; }
+.btn-delete    { background: #e05252; color: #fff; font-size: 0.8rem; padding: 0.3rem 0.7rem; }
+.btn-outline   {
+    background: transparent;
+    color: #555;
+    border: 1px solid #ccd4de;
+}
+.actions { display: flex; gap: 0.4rem; align-items: center; }
+
+/* ── FORMULÁRIO ──────────────────────────── */
+.form-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.09);
+    padding: 2rem 2.5rem;
+    max-width: 750px;
+    margin: 0 auto;
+}
+.form-card h2 {
+    font-size: 1.4rem;
+    color: #1a2535;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #eef0f4;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-bottom: 1.2rem;
+}
+.form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+.form-control {
+    padding: 0.55rem 0.9rem;
+    border: 1px solid #ccd4de;
+    border-radius: 7px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-control:focus {
+    border-color: #4a9eff;
+    box-shadow: 0 0 0 3px rgba(74,158,255,0.15);
+}
+.input-error { border-color: #e05252 !important; }
+.error-msg { color: #e05252; font-size: 0.8rem; }
+
+.form-actions {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid #eef0f4;
+}
+.form-actions .btn { padding: 0.6rem 1.4rem; font-size: 0.95rem; }
+
+/* ── RESPONSIVO ──────────────────────────── */
+@media (max-width: 700px) {
+    .form-row { grid-template-columns: 1fr; }
+    .page-header { flex-direction: column; align-items: flex-start; }
+    .search-form { flex-wrap: wrap; }
+    .students-table { font-size: 0.78rem; }
+    .students-table th, .students-table td { padding: 0.6rem 0.6rem; }
+}

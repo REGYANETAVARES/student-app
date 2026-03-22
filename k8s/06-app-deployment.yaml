@@ -1,0 +1,111 @@
+# ─────────────────────────────────────────────────────────
+# Deployment — Student App (Spring Boot)
+# 3 réplicas para alta disponibilidade e balanceamento
+# ─────────────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: student-app
+  namespace: student-app
+  labels:
+    app: student-app
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: student-app
+
+  # ── Estratégia de atualização (zero downtime) ───────
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1        # sobe 1 Pod extra durante update
+      maxUnavailable: 0  # nenhum Pod pode ficar indisponível
+
+  template:
+    metadata:
+      labels:
+        app: student-app
+
+    spec:
+      # Aguarda o banco estar pronto antes de iniciar
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.35
+          command:
+            - sh
+            - -c
+            - |
+              echo "Aguardando PostgreSQL..."
+              until nc -z postgres-service 5432; do
+                echo "Banco ainda não disponível. Tentando novamente em 3s..."
+                sleep 3
+              done
+              echo "PostgreSQL pronto!"
+
+      containers:
+        - name: student-app
+          # ⚠️  Substitua pelo nome da sua imagem no Docker Hub ou ECR
+          # Exemplo Docker Hub: seuusuario/student-app:1.0
+          # Exemplo ECR:        123456.dkr.ecr.us-east-1.amazonaws.com/student-app:1.0
+          image: seuusuario/student-app:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+
+          # ── Variáveis do ConfigMap ──────────────────
+          env:
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: DB_HOST
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: DB_PORT
+
+          # ── Variáveis do Secret ─────────────────────
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: db-user
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: db-password
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: db-name
+
+          # ── Recursos (necessário para o HPA funcionar) ──
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+
+          # ── Health checks via Spring Actuator ───────
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 40
+            periodSeconds: 10
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            failureThreshold: 3

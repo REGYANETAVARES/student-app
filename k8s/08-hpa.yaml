@@ -1,0 +1,52 @@
+# ─────────────────────────────────────────────────────────
+# HPA — Horizontal Pod Autoscaler
+# Entrega 4: Elasticidade
+#
+# Escala automaticamente de 2 a 10 réplicas
+# quando o uso médio de CPU ultrapassar 70%
+# ─────────────────────────────────────────────────────────
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: student-app-hpa
+  namespace: student-app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: student-app
+
+  minReplicas: 2    # mínimo de Pods (mesmo sem carga)
+  maxReplicas: 10   # máximo durante pico de admissões
+
+  metrics:
+    # ── Escala por CPU ──────────────────────────────────
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70   # escala se CPU > 70%
+
+    # ── Escala por Memória ──────────────────────────────
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80   # escala se memória > 80%
+
+  # ── Comportamento de escalonamento ─────────────────────
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 30   # reage rápido ao crescimento
+      policies:
+        - type: Pods
+          value: 2                     # adiciona até 2 Pods por vez
+          periodSeconds: 30
+    scaleDown:
+      stabilizationWindowSeconds: 120  # espera 2 min antes de reduzir
+      policies:
+        - type: Pods
+          value: 1                     # remove 1 Pod por vez
+          periodSeconds: 60

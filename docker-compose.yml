@@ -1,0 +1,62 @@
+version: '3.8'
+
+# ─────────────────────────────────────────────────────────
+# XYZ University — Student Records App
+# Entrega 2: Docker Compose com persistência de dados
+#
+# Para subir:  docker compose up --build
+# Para parar:  docker compose down
+# ─────────────────────────────────────────────────────────
+
+services:
+
+  # ── Banco de Dados PostgreSQL ─────────────────────────
+  db:
+    image: postgres:15-alpine
+    container_name: studentdb
+    environment:
+      POSTGRES_DB:       studentdb
+      POSTGRES_USER:     admin
+      POSTGRES_PASSWORD: senha123
+    ports:
+      - "5432:5432"
+    volumes:
+      # Volume persistente — dados sobrevivem ao docker compose down
+      - postgres_data:/var/lib/postgresql/data
+      # Script SQL executado na primeira inicialização
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d studentdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  # ── Aplicação Spring Boot ─────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: student-app
+    ports:
+      - "8080:8080"
+    environment:
+      # Variáveis lidas pelo application.properties
+      DB_HOST:     db
+      DB_PORT:     5432
+      DB_NAME:     studentdb
+      DB_USER:     admin
+      DB_PASSWORD: senha123
+    depends_on:
+      db:
+        condition: service_healthy   # aguarda o banco estar pronto
+    restart: unless-stopped
+
+# ─────────────────────────────────────────────────────────
+# Volume nomeado — gerenciado pelo Docker
+# Os dados do banco ficam em:
+#   /var/lib/docker/volumes/student-app_postgres_data/_data
+# ─────────────────────────────────────────────────────────
+volumes:
+  postgres_data:

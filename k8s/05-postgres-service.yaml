@@ -1,0 +1,20 @@
+# ─────────────────────────────────────────────────────────
+# Service — PostgreSQL (ClusterIP)
+# Acesso INTERNO ao banco — apenas outros Pods do cluster
+# podem se conectar. Não é exposto externamente.
+# ─────────────────────────────────────────────────────────
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-service
+  namespace: student-app
+  labels:
+    app: postgres
+spec:
+  selector:
+    app: postgres
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432
+  type: ClusterIP    # visível apenas dentro do cluster

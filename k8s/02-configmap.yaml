@@ -1,0 +1,13 @@
+# ─────────────────────────────────────────────────────────
+# ConfigMap — variáveis de configuração não sensíveis
+# ─────────────────────────────────────────────────────────
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: student-app
+data:
+  DB_HOST: "postgres-service"   # nome do Service do banco
+  DB_PORT: "5432"
+  SPRING_JPA_SHOW_SQL: "false"
+  SERVER_PORT: "8080"

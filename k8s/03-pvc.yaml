@@ -1,0 +1,18 @@
+# ─────────────────────────────────────────────────────────
+# PersistentVolumeClaim — solicita armazenamento persistente
+# para o banco de dados PostgreSQL no cluster.
+#
+# O K8s provisiona automaticamente o volume usando o
+# StorageClass padrão (funciona no Minikube e EKS).
+# ─────────────────────────────────────────────────────────
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: student-app
+spec:
+  accessModes:
+    - ReadWriteOnce        # leitura/escrita por um nó por vez
+  resources:
+    requests:
+      storage: 1Gi         # 1 GB de armazenamento

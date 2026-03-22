@@ -1,0 +1,28 @@
+# ─────────────────────────────────────────────────────────
+# Service — Student App
+#
+# LoadBalancer: na AWS (EKS) provisiona automaticamente
+# um Elastic Load Balancer (ELB) com IP público.
+#
+# No Minikube local: use "minikube tunnel" para obter
+# o EXTERNAL-IP, ou troque para NodePort.
+# ─────────────────────────────────────────────────────────
+apiVersion: v1
+kind: Service
+metadata:
+  name: student-app-service
+  namespace: student-app
+  labels:
+    app: student-app
+  annotations:
+    # AWS EKS: configura o Load Balancer como internet-facing
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+    service.beta.kubernetes.io/aws-load-balancer-type: "external"
+spec:
+  selector:
+    app: student-app     # encaminha tráfego para os Pods com este label
+  ports:
+    - protocol: TCP
+      port: 80            # porta externa (acessível pelo usuário)
+      targetPort: 8080    # porta interna do container Spring Boot
+  type: LoadBalancer

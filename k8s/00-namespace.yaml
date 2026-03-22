@@ -1,0 +1,9 @@
+# ─────────────────────────────────────────────────────────
+# Namespace — isola os recursos do projeto no cluster
+# ─────────────────────────────────────────────────────────
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: student-app
+  labels:
+    app: student-app
